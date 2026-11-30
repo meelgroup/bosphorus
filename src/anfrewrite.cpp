@@ -814,6 +814,9 @@ size_t ANF::gauss_linear()
             if (!rewrite_eq(i, np, updatedVars, empty_equations)) {
                 return num_deleted + num_shortened;
             }
+            // removed as a duplicate of another equation: that one stands
+            // for it, and its row in the basis would delete that one
+            if (eq_len[i] == 0) continue;
         }
         basis.insert(r);
     }
@@ -928,6 +931,7 @@ size_t ANF::gauss_monomials()
             if (!rewrite_eq(i, np, updatedVars, empty_equations)) {
                 return num_deleted + num_shortened + num_degfall;
             }
+            if (eq_len[i] == 0) continue; // removed as a duplicate: see gauss_linear()
         }
         basis.insert(r);
     }
