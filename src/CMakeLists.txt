@@ -71,6 +71,11 @@ target_link_libraries(bosphorus
     ${ZLIB_LIBRARY}
 )
 
+if(OpenMP_CXX_FOUND)
+    target_link_libraries(bosphorus PRIVATE OpenMP::OpenMP_CXX)
+    target_compile_definitions(bosphorus PRIVATE BOSPH_OPENMP)
+endif()
+
 set_target_properties(bosphorus PROPERTIES
     VERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
     SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}

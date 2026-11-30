@@ -287,6 +287,9 @@ endif()
 find_package(ZLIB REQUIRED)
 find_package(m4ri REQUIRED)
 find_package(BRiAl REQUIRED)
+# M4RI and BRiAl may be built with OpenMP, which by default uses every core;
+# linking the runtime lets Bosphorus hold them to --threads
+find_package(OpenMP COMPONENTS CXX)
 
 # Bosphorus itself does not use Boost, but BRiAl's public headers do, so the
 # compiler must be able to find Boost's headers. That is automatic on Linux

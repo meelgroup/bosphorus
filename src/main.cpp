@@ -318,7 +318,7 @@ void parseOptions(int argc, char* argv[])
     add_arg("--satlim", config.numConfl_lim, fc_integral<uint64_t>,
         "Conflict limit for built-in SAT solver.");
     add_arg2("-t", "--threads", config.numThreads, fc_integral<unsigned int>,
-        "Number of threads to use for SAT solver (same value is used for built-in and external).");
+        "Number of threads for the SAT solver and for the OpenMP-parallel matrix code of M4RI and BRiAl (Groebner bases, Gaussian elimination). Default: 1");
     add_str_arg("--solmap", solmap_file_write, "Write solution map to this file");
     /* clang-format on */
 

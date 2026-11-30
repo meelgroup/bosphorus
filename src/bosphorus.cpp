@@ -33,8 +33,12 @@ SOFTWARE.
 #include "time_mem.h"
 #include "bosphincludes.hpp"
 #include "anfstats.hpp"
+#include <algorithm>
 #include <memory>
 #include <unordered_set>
+#ifdef BOSPH_OPENMP
+#include <omp.h>
+#endif
 #include "elimlin.hpp"
 #include "extendedlinearization.hpp"
 #include "simplifybysat.hpp"
@@ -156,9 +160,21 @@ void output_cnf(
     ofs.close();
 }
 
+// M4RI and BRiAl parallelise with OpenMP, which defaults to every core. The
+// setting is per calling thread, so it is renewed on each entry point.
+static void limit_library_threads(unsigned int n)
+{
+#ifdef BOSPH_OPENMP
+    omp_set_num_threads(std::max(1u, n));
+#else
+    (void)n;
+#endif
+}
+
 Bosphorus::Bosphorus()
 {
     dat = new PrivateData;
+    limit_library_threads(dat->config.numThreads);
 }
 
 Bosphorus::~Bosphorus()
@@ -397,6 +413,7 @@ Bosph::CNF* Bosphorus::write_cnf(
     const char* output_cnf_fname,
     const ::ANF* a)
 {
+    limit_library_threads(dat->config.numThreads);
     auto anf = (const BLib::ANF*)a;
     auto cnf = (BLib::CNF*)anf_to_cnf(a);
     if (output_cnf_fname != NULL) {
@@ -490,6 +507,7 @@ uint32_t Bosphorus::get_max_var(const ANF* a) const
 bool Bosphorus::simplify(ANF* a, const char* orig_cnf_file, uint32_t max_iters)
 {
     auto anf = (BLib::ANF*)a;
+    limit_library_threads(dat->config.numThreads);
 
     cout << "c [boshp] Running iterative simplification..." << endl;
     bool timeout = (cpuTime() > dat->config.maxTime);
@@ -843,6 +861,7 @@ vector<Clause> Bosphorus::get_clauses(CNF* c)
 void Bosphorus::set_config(void* cfg)
 {
     dat->config = *(BLib::ConfigData*)cfg;
+    limit_library_threads(dat->config.numThreads);
     dat->sat_config = dat->config;
     dat->sat_config.doPartner = false;
     dat->sat_config.xorClauses = true;
