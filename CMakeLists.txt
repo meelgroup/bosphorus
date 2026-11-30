@@ -337,7 +337,7 @@ endfunction()
 include(GetGitRevisionDescription)
 get_git_head_revision(GIT_REFSPEC GIT_SHA1)
 
-set(BOSPHORUS_FULL_VERSION "4.1.0")
+set(BOSPHORUS_FULL_VERSION "4.1.1")
 string(REPLACE "." ";" BOSPHORUS_FULL_VERSION ${BOSPHORUS_FULL_VERSION})
 SetVersionNumber("PROJECT" ${BOSPHORUS_FULL_VERSION})
 message(STATUS "PROJECT_VERSION: ${PROJECT_VERSION}")
