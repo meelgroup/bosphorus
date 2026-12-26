@@ -21,6 +21,15 @@ University of Singapore (NUS). If you use Bosphorus, please cite our
 2019. Some of the code was generously donated by [Security Research Labs,
 Berlin](https://srlabs.de/).
 
+## Try it in your browser
+Bosphorus runs in the browser, compiled to WebAssembly:
+**<https://meelgroup.github.io/bosphorus/>**. To build that page locally, with
+[Emscripten](https://emscripten.org/) in your `PATH`:
+```shell
+./scripts/build_emscripten.sh
+python3 -m http.server -d html
+```
+
 ## Obtaining the Binary
 Please use the [release binaries](https://github.com/meelgroup/bosphorus/releases)
 or Nix: [install nix](https://nixos.org/download/) and then:

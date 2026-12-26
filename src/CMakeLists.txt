@@ -99,6 +99,23 @@ target_link_libraries(bosphorus-bin PRIVATE
     bosphorus
 )
 
+if(EMSCRIPTEN)
+    # wasm's default stack is 64 KB, far too small for BRiAl's recursions
+    target_link_options(bosphorus-bin PRIVATE
+        -sALLOW_MEMORY_GROWTH=1
+        -sINITIAL_MEMORY=64MB
+        -sMAXIMUM_MEMORY=4GB
+        -sSTACK_SIZE=16MB
+        -sFORCE_FILESYSTEM=1
+        -sINVOKE_RUN=0
+        -sEXIT_RUNTIME=1
+        -sMODULARIZE=1
+        -sEXPORT_NAME=createBosphorus
+        -sENVIRONMENT=worker,node
+        -sEXPORTED_RUNTIME_METHODS=callMain,FS
+    )
+endif()
+
 bosphorus_add_public_header(bosphorus ${CMAKE_CURRENT_SOURCE_DIR}/bosphorus.hpp)
 
 # Public headers are fully known now; the CopyPublicHeaders target below reads

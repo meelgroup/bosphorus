@@ -1,0 +1,78 @@
+name: pages
+
+on:
+  push:
+    branches: [ "master" ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  EMSDK_VERSION: 5.0.2
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Install Emscripten
+      run: |
+        sudo apt-get update
+        sudo apt-get install -yq m4 pkg-config
+        git clone --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk "$RUNNER_TEMP/emsdk"
+        "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+        "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+
+    - name: Cache GMP, m4ri and BRiAl
+      uses: actions/cache@v6
+      with:
+        path: |
+          build-wasm-deps/include
+          build-wasm-deps/lib
+        key: wasm-deps-${{ env.EMSDK_VERSION }}-${{ hashFiles('scripts/build_emscripten.sh') }}
+
+    - name: Build
+      run: |
+        source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+        ./scripts/build_emscripten.sh
+
+    - name: Smoke-test the wasm build
+      run: |
+        printf 'x1 + x2 + x3\nx1*x2 + x2*x3 + 1\n' > sat.anf
+        node utils/bosphorus-wasm.js sat.anf out.anf --cnfwrite out.cnf --solve | tee sat.out
+        grep -q '^s ANF-SATISFIABLE' sat.out
+        grep -q '^p cnf' out.cnf
+        printf 'x1*x2 + 1\nx1 + x2 + 1\n' > unsat.anf
+        node utils/bosphorus-wasm.js unsat.anf | tee unsat.out
+        grep -q '^s ANF-UNSATISFIABLE' unsat.out
+        python3 utils/mqgen.py 20 40 1 > mq.anf
+        node utils/bosphorus-wasm.js mq.anf | tee mq.out
+        grep -q '^c Solution found is correct' mq.out
+
+    - name: Collect the site
+      run: |
+        mkdir site
+        cp html/{index.html,style.css,app.js,worker.js,bosphorus.js,bosphorus.wasm} site/
+
+    - uses: actions/configure-pages@v6
+    - uses: actions/upload-pages-artifact@v5
+      with:
+        path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+    - id: deploy
+      uses: actions/deploy-pages@v5

@@ -28,6 +28,12 @@ SOFTWARE.
 #include <sys/time.h>
 #include <unistd.h>
 
+#ifdef __EMSCRIPTEN__
+#include <time.h>
+// Emscripten's getrusage() is a stub that returns a constant
+static inline double cpuTime(void) { return (double)clock() / CLOCKS_PER_SEC; }
+static inline double cpuTimeTotal(void) { return cpuTime(); }
+#else
 static inline double cpuTime(void)
 {
     struct rusage ru;
@@ -45,6 +51,7 @@ static inline double cpuTimeTotal(void)
     getrusage(RUSAGE_SELF, &ru);
     return (double)ru.ru_utime.tv_sec + (double)ru.ru_utime.tv_usec / 1000000.0;
 }
+#endif
 
 #if defined(__linux__)
 #include <stdio.h>

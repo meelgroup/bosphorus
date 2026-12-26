@@ -862,7 +862,7 @@ uint32_t CNF::hammingWeight(uint64_t num) const
 void CNF::addEveryCombination(vector<uint32_t>& vars, bool isTrue,
                               vector<Clause>& thisClauses) const
 {
-    const uint64_t max = 1UL << vars.size();
+    const uint64_t max = 1ULL << vars.size();
     for (uint32_t i = 0; i < max; i++) {
         //even hamming weight -> it is true
         if (hammingWeight(i) % 2 == isTrue)
