@@ -45,7 +45,9 @@ jobs:
       with:
         static: ${{ matrix.staticcompile }}
 
+    # Homebrew has no ccache binary for Intel macs any more: it compiles it
     - name: Set up ccache
+      if: matrix.os != 'macos-15-intel'
       uses: hendrikmuhs/ccache-action@v1
       with:
         key: ${{ matrix.os }}-${{ matrix.build_type }}-${{ matrix.staticcompile }}
@@ -57,7 +59,7 @@ jobs:
           -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
           -DSTATICCOMPILE=${{ matrix.staticcompile }} \
           -DENABLE_TESTING=ON \
-          -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+          ${{ matrix.os != 'macos-15-intel' && '-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache' || '' }} \
           ..
         cmake --build . --config ${{ matrix.build_type }}
 
