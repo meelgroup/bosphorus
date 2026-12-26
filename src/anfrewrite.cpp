@@ -843,11 +843,23 @@ size_t ANF::gauss_linear()
 // monomials below its pivot, so no degree ever grows.
 ///////////////////////////////////////////////////////////////////////////////
 
+// stableHash() is a size_t: with 32 bits (wasm) two monomials soon collide,
+// and mono-gauss would merge their columns
+static uint64_t monom_key(const BooleMonomial& m)
+{
+    if (sizeof(size_t) >= sizeof(uint64_t)) return m.stableHash();
+    uint64_t h = 1469598103934665603ULL;
+    for (const uint32_t v : m) {
+        h = (h ^ v) * 0x9e3779b97f4a7c15ULL;
+        h ^= h >> 32;
+    }
+    return h;
+}
+
 size_t ANF::gauss_monomials()
 {
     SimpStatsScope scope(*this, "mono-gauss");
     const double myTime = cpuTime();
-    typedef BooleMonomial::hash_type mhash;
 
     vector<size_t> order;
     for (size_t i = 0; i < eqs.size(); i++) {
@@ -860,12 +872,12 @@ size_t ANF::gauss_monomials()
 
     // the columns: all monomials, deglex ascending so that the highest
     // column (the pivot) is the leading monomial
-    unordered_map<mhash, uint32_t> col_of;
+    unordered_map<uint64_t, uint32_t> col_of;
     vector<BooleMonomial> mons;
     for (const size_t i : order) {
         for (const BooleMonomial& t : eqs[i]) {
             if (t.deg() == 0) continue;
-            if (col_of.emplace(t.stableHash(), 0).second) mons.push_back(t);
+            if (col_of.emplace(monom_key(t), 0).second) mons.push_back(t);
             if (mons.size() > config.monoGaussCols) break;
         }
         if (mons.size() > config.monoGaussCols) break;
@@ -877,7 +889,7 @@ size_t ANF::gauss_monomials()
         return 0;
     }
     std::sort(mons.begin(), mons.end(), deglex_less);
-    for (uint32_t c = 0; c < mons.size(); c++) col_of[mons[c].stableHash()] = c;
+    for (uint32_t c = 0; c < mons.size(); c++) col_of[monom_key(mons[c])] = c;
 
     std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) {
         return eq_len[a] < eq_len[b];
@@ -891,7 +903,7 @@ size_t ANF::gauss_monomials()
         LinBasis::Row r = basis.blank();
         for (const BooleMonomial& t : eqs[i]) {
             if (t.deg() == 0) basis.set_constant(r, true);
-            else LinBasis::set_col(r, col_of[t.stableHash()]);
+            else LinBasis::set_col(r, col_of[monom_key(t)]);
         }
         const size_t len_before = basis.length(r) + basis.constant(r);
         const int deg_before = eqs[i].deg();

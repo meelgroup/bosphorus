@@ -71,6 +71,11 @@ target_link_libraries(bosphorus
     ${ZLIB_LIBRARY}
 )
 
+# a fetched CryptoMiniSat only has its headers once this target has run
+if(TARGET CopyPublicHeaders_cryptominisat5)
+    add_dependencies(bosphorus CopyPublicHeaders_cryptominisat5)
+endif()
+
 if(OpenMP_CXX_FOUND)
     target_link_libraries(bosphorus PRIVATE OpenMP::OpenMP_CXX)
     target_compile_definitions(bosphorus PRIVATE BOSPH_OPENMP)
@@ -98,6 +103,23 @@ target_include_directories(bosphorus-bin PRIVATE
 target_link_libraries(bosphorus-bin PRIVATE
     bosphorus
 )
+
+if(EMSCRIPTEN)
+    # wasm's default stack is 64 KB, far too small for BRiAl's recursions
+    target_link_options(bosphorus-bin PRIVATE
+        -sALLOW_MEMORY_GROWTH=1
+        -sINITIAL_MEMORY=64MB
+        -sMAXIMUM_MEMORY=4GB
+        -sSTACK_SIZE=16MB
+        -sFORCE_FILESYSTEM=1
+        -sINVOKE_RUN=0
+        -sEXIT_RUNTIME=1
+        -sMODULARIZE=1
+        -sEXPORT_NAME=createBosphorus
+        -sENVIRONMENT=worker,node
+        -sEXPORTED_RUNTIME_METHODS=callMain,FS
+    )
+endif()
 
 bosphorus_add_public_header(bosphorus ${CMAKE_CURRENT_SOURCE_DIR}/bosphorus.hpp)
 

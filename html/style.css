@@ -1,0 +1,134 @@
+:root {
+    --bg: #f5f7f8;
+    --panel: #fff;
+    --field: #fafbfc;
+    --text: #1b2a30;
+    --muted: #5a6b72;
+    --line: #d5dde1;
+    --accent: #0f6e84;
+    --accent-text: #fff;
+    --good: #1b7a45;
+    --bad: #b3372b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #11191d;
+        --panel: #19242a;
+        --field: #131d22;
+        --text: #dfe8eb;
+        --muted: #96a8b0;
+        --line: #30414a;
+        --accent: #5cc0d6;
+        --accent-text: #0c1a1f;
+        --good: #6ccf97;
+        --bad: #f08b7f;
+    }
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0 auto;
+    max-width: 1280px;
+    padding: 28px 20px;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, sans-serif;
+}
+
+a { color: var(--accent); }
+h1 { margin: 0; font-size: 1.9rem; line-height: 1.2; }
+h2 { margin: 0; font-size: 1rem; }
+header p { margin: 6px 0 8px; max-width: 68ch; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+footer { margin-top: 18px; color: var(--muted); font-size: .875rem; }
+
+main {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.bar, .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.bar { min-height: 38px; }
+.bar h2 { margin-right: auto; }
+.end { justify-content: flex-end; }
+.inline { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .9rem; }
+.grow { flex: 1 1 260px; white-space: nowrap; }
+.grow input { flex: 1; min-width: 0; font-family: var(--mono); }
+
+button, select, input, textarea {
+    color: var(--text);
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font: inherit;
+}
+button, select, input { padding: 6px 12px; font-size: .9rem; }
+select { max-width: 100%; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.primary {
+    padding-inline: 24px;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+
+textarea, #view {
+    width: 100%;
+    height: 420px;
+    padding: 12px;
+    font: 14px/1.5 var(--mono);
+}
+textarea { resize: vertical; white-space: pre; }
+#view {
+    flex: 1 0 auto;
+    overflow: auto;
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    white-space: pre;
+}
+
+details { font-size: .9rem; }
+summary { cursor: pointer; color: var(--muted); }
+details p { margin: 6px 0 0; }
+code { font-family: var(--mono); font-size: .92em; }
+
+[role=tablist] { display: flex; flex-wrap: wrap; gap: 2px; margin-right: auto; }
+[role=tab] { background: none; border-color: transparent; border-radius: 6px 6px 0 0; border-bottom: 2px solid transparent; color: var(--muted); }
+[role=tab][aria-selected=true] { border-bottom-color: var(--accent); color: var(--text); font-weight: 600; }
+
+#status { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+#status.good { color: var(--good); }
+#status.bad { color: var(--bad); }
+
+.note { color: var(--muted); font-family: system-ui, sans-serif; white-space: normal; margin: 0 0 12px; }
+.solution { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr)); gap: 0 20px; margin: 0 0 18px; }
+.solution div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); }
+.solution dt { overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.solution dd { margin: 0; }
+.solution .one { color: var(--accent); font-weight: 700; }
+
+@media (max-width: 860px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    textarea, #view { height: 300px; }
+}
