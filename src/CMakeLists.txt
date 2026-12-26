@@ -71,6 +71,11 @@ target_link_libraries(bosphorus
     ${ZLIB_LIBRARY}
 )
 
+# a fetched CryptoMiniSat only has its headers once this target has run
+if(TARGET CopyPublicHeaders_cryptominisat5)
+    add_dependencies(bosphorus CopyPublicHeaders_cryptominisat5)
+endif()
+
 if(OpenMP_CXX_FOUND)
     target_link_libraries(bosphorus PRIVATE OpenMP::OpenMP_CXX)
     target_compile_definitions(bosphorus PRIVATE BOSPH_OPENMP)
