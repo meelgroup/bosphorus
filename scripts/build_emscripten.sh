@@ -49,7 +49,7 @@ build_m4ri_brial() {
             ca009e3722dd3f0a60d15501caed1413146c80abced57423e32ae0116f407494
         (cd "$DEPS/src/brial-1.2.12"
          emconfigure ./configure --host=wasm32-unknown-emscripten --disable-shared \
-             --prefix="$DEPS" ac_cv_lib_gd_gdImagePng=no \
+             --prefix="$DEPS" --with-boost-unit-test-framework=no ac_cv_lib_gd_gdImagePng=no \
              CFLAGS=-O2 CXXFLAGS="-O2 -std=gnu++17 -fwasm-exceptions"
          emmake make -j"$JOBS"
          emmake make install)
